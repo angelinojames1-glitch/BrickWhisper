@@ -1,0 +1,79 @@
+name: Render BrickWhisper video
+on:
+  workflow_dispatch:
+    inputs:
+      house:
+        description: "Nama rumah, mis. Kangba"
+        required: true
+        type: string
+      title:
+        description: "Judul Inggris overlay hook"
+        required: true
+        type: string
+        default: "Building a Traditional Tibetan Stone House — Kangba"
+      scenes_url:
+        description: "URL .zip/.tar.gz berisi scene1.mp4..scene9.mp4 (+ assets/logo_watermark.png, assets/logo.png). Kosong = pakai inputs/<house>/ di repo."
+        required: false
+        type: string
+      render_remotion_ending:
+        description: "Render ending card via Remotion juga (artifact terpisah)"
+        required: false
+        type: boolean
+        default: false
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg + fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core unzip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Siapkan klip scene
+        env:
+          SCENES_URL: ${{ inputs.scenes_url }}
+          HOUSE: ${{ inputs.house }}
+        run: |
+          mkdir -p work/scenes work/assets
+          if [ -n "$SCENES_URL" ]; then
+            curl -fL "$SCENES_URL" -o work/scenes.pkg
+            case "$SCENES_URL" in
+              *.zip) unzip -q work/scenes.pkg -d work/pkg ;;
+              *) mkdir -p work/pkg && tar -xzf work/scenes.pkg -C work/pkg ;;
+            esac
+            find work/pkg -name 'scene*.mp4' -exec cp {} work/scenes/ \;
+            find work/pkg -name 'logo_watermark.png' -exec cp {} work/assets/ \;
+            find work/pkg -name 'logo.png' -exec cp {} work/assets/ \;
+          elif [ -d "inputs/$HOUSE" ]; then
+            cp inputs/"$HOUSE"/scene*.mp4 work/scenes/
+            cp inputs/"$HOUSE"/assets/*.png work/assets/ 2>/dev/null || true
+            cp assets/*.png work/assets/ 2>/dev/null || true
+          else
+            echo "::error::Tidak ada klip: isi scenes_url atau commit inputs/$HOUSE/scene1.mp4..scene9.mp4"
+            exit 1
+          fi
+          ls -la work/scenes work/assets
+      - name: Assemble final (ffmpeg)
+        env:
+          HOUSE: ${{ inputs.house }}
+          TITLE: ${{ inputs.title }}
+        run: bash scripts/assemble.sh "$HOUSE" "$TITLE" work/scenes work/assets out
+      - name: Render ending card (Remotion, opsional)
+        if: ${{ inputs.render_remotion_ending }}
+        working-directory: remotion
+        env:
+          HOUSE: ${{ inputs.house }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          npm install --no-audit --no-fund
+          npx remotion render src/index.ts EndingCard ../out/ending-card.mp4 --props="{\"title\":\"$TITLE\",\"house\":\"$HOUSE\"}"
+      - name: Upload artifact final
+        uses: actions/upload-artifact@v4
+        with:
+          name: BrickWhisper-${{ inputs.house }}-final
+          path: out/*.mp4
+          if-no-files-found: error
+          retention-days: 30
