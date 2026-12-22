@@ -11,8 +11,8 @@ export const RemotionRoot: React.FC = () => (
       component={HouseVideo}
       durationInFrames={2 * FPS + 9 * 10 * FPS + 3 * FPS}
       fps={FPS}
-      width={720}
-      height={1280}
+      width={1080}
+      height={1920}
       defaultProps={
         {
           house: "Kangba",
@@ -37,8 +37,8 @@ export const RemotionRoot: React.FC = () => (
       component={EndingCard}
       durationInFrames={3 * FPS}
       fps={FPS}
-      width={720}
-      height={1280}
+      width={1080}
+      height={1920}
       defaultProps={{
         house: "Kangba",
         title: "Building a Traditional Tibetan Stone House — Kangba",

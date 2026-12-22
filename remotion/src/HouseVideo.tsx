@@ -25,7 +25,7 @@ const ENDING_FRAMES = 3 * FPS;
 const Watermark: React.FC<{logoFile: string}> = ({logoFile}) => (
   <Img
     src={staticFile(logoFile)}
-    style={{position: "absolute", right: 16, bottom: 16, width: 150}}
+    style={{position: "absolute", right: 24, bottom: 24, width: 225}}
   />
 );
 
