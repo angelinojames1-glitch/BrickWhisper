@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 10
     env:
       PRESET: ultrafast
-      CRF: "26"
+      CRF: "28"
     steps:
       - uses: actions/checkout@v4
       - name: Cek ffmpeg/font (install hanya bila belum ada)
