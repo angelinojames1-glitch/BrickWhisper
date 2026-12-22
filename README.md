@@ -24,6 +24,7 @@ skill bahasa Indonesia.
 
 | Skill | Isi |
 |---|---|
+| [`skills/ai-clip-generation/`](skills/ai-clip-generation/SKILL.md) | Generate klip AI ala Muse: image-driven storyboard, template prompt, rantai snapshot, klasifikasi penolakan, alternatif provider |
 | [`skills/ffmpeg-video/`](skills/ffmpeg-video/SKILL.md) | Trim, concat, hook, watermark, ending, normalisasi — perintah ffmpeg siap pakai |
 | [`skills/remotion-video/`](skills/remotion-video/SKILL.md) | Komposisi Remotion vertikal, overlay judul, watermark, ending, props per rumah |
 | [`skills/brickwhisper-production/`](skills/brickwhisper-production/SKILL.md) | Standar produksi tetap, storyboard sumber kebenaran, verifikasi frame |
