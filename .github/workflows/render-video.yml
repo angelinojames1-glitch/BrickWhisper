@@ -60,6 +60,7 @@ jobs:
             find work/pkg -name 'scene*.mp4' -exec cp {} work/scenes/ \;
             find work/pkg -name 'logo_watermark.png' -exec cp {} work/assets/ \;
             find work/pkg -name 'logo.png' -exec cp {} work/assets/ \;
+            find work/pkg -name 'storyboard.png' -exec cp {} work/ \;
           elif [ -d "inputs/$HOUSE" ]; then
             cp inputs/"$HOUSE"/scene*.mp4 work/scenes/
             cp inputs/"$HOUSE"/assets/*.png work/assets/ 2>/dev/null || true
@@ -69,6 +70,11 @@ jobs:
             exit 1
           fi
           ls work/scenes work/assets
+      - name: Animasi panel storyboard (scene yang belum ada)
+        run: |
+          if [ -f work/storyboard.png ]; then
+            bash scripts/storyboard-to-scenes.sh work/storyboard.png work/scenes
+          fi
       - name: Assemble final (ffmpeg single-pass, watermark full)
         env:
           HOUSE: ${{ inputs.house }}
