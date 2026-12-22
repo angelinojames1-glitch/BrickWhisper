@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # BrickWhisper GitHub production: storyboard panel -> animated scene clips.
 # Jalur saat generate klip AI tidak tersedia (mis. gerbang region Muse):
-# crop panel Scene1-9 dari storyboard grid, zoompan halus 720x1280 24fps
+# crop panel Scene1-9 dari storyboard grid, zoompan halus 1080x1920 HD 24fps
 # +-10 dtk/scene, audio klik LEGO dipinjam dari scene existing.
 # Scene yang sudah ada TIDAK ditimpa. Kualitas di bawah klip AI (gambar
 # diam bergerak kamera, bukan aksi bangun) — catat di laporan produksi.
@@ -9,13 +9,15 @@
 # Usage: scripts/storyboard-to-scenes.sh <storyboard.png> <scenes-dir> [audio-source.mp4]
 # Env: SCENES="6 7 8 9" (default: semua yang belum ada), DUR=10, FPS=24,
 #      LABEL_CROP=0.15 (fraksi atas panel dibuang: label "6 Stone Walls"),
-#      PRESET=ultrafast CRF=23
+#      WIDTH/HEIGHT=1080/1920, PRESET=ultrafast CRF=23
 # Layout storyboard standar BrickWhisper (1120x2240): hero di atas,
 # lalu grid 3x3 panel. Fraksi di bawah relatif terhadap ukuran gambar.
 set -euo pipefail
 SB="${1:?storyboard png}"; OUT="${2:?scenes dir}"; AUDIO_SRC="${3:-}"
 DUR="${DUR:-10}"; FPS="${FPS:-24}"; LABEL_CROP="${LABEL_CROP:-0.15}"
 PRESET="${PRESET:-ultrafast}"; CRF="${CRF:-23}"
+WIDTH="${WIDTH:-1080}"; HEIGHT="${HEIGHT:-1920}"
+SUPER_W=$((WIDTH*2)); SUPER_H=$((HEIGHT*2))
 mkdir -p "$OUT"
 [ -f "$SB" ] || { echo "MISSING storyboard $SB" >&2; exit 1; }
 # Audio klik: dari argumen, atau scene existing pertama di OUT
@@ -30,11 +32,11 @@ for i in ${SCENES:-1 2 3 4 5 6 7 8 9}; do
   [ -f "$OUT/scene$i.mp4" ] && { echo "scene$i exists, skip"; continue; }
   col=$(( (i-1) % 3 )); row=$(( (i-1) / 3 ))
   # Crop panel, buang label atas, ambil tengah 9:16, upscale 2x lalu
-  # zoompan (hindari jitter: render di 1440x2560, turun ke 720x1280)
+  # zoompan (hindari jitter: render 2x target, turun ke WIDTHxHEIGHT)
   VF="crop=iw*$PW:ih*$PH:iw*${COLX[$col]}:ih*${ROWY[$row]}"
   VF+=",crop=iw:ih*(1-$LABEL_CROP):0:ih*$LABEL_CROP"
-  VF+=",crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1440:2560:flags=lanczos"
-  VF+=",zoompan=z='min(1+0.0012*on,1.30)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=$((DUR*FPS)):s=720x1280:fps=$FPS,setsar=1"
+  VF+=",crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=$SUPER_W:$SUPER_H:flags=lanczos"
+  VF+=",zoompan=z='min(1+0.0012*on,1.30)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=$((DUR*FPS)):s=${WIDTH}x${HEIGHT}:fps=$FPS,setsar=1"
   if [ -n "$AUDIO_SRC" ] && ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$AUDIO_SRC" | grep -q .; then
     # Loop audio klik scene existing, fade in/out, samakan durasi
     ffmpeg -v error -y -loop 1 -i "$SB" -stream_loop -1 -i "$AUDIO_SRC" \

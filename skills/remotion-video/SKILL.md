@@ -1,12 +1,12 @@
 ---
 name: remotion-video
-description: Rakit video vertikal 720x1280 dengan Remotion — komposisi hook + Scene 1-9 + ending card, overlay judul Inggris, watermark logo, props per rumah, render MP4. Alternatif programatik untuk jalur ffmpeg BrickWhisper.
+description: Rakit video vertikal 1080x1920 dengan Remotion — komposisi hook + Scene 1-9 + ending card, overlay judul Inggris, watermark logo, props per rumah, render MP4. Alternatif programatik untuk jalur ffmpeg BrickWhisper.
 ---
 
 # Remotion Video — Komposisi Vertikal
 
 Jalur alternatif rakit final bila overlay/animasi teks perlu programatik.
-Output sama persis standar: **720×1280, 24 fps, hook 2 dtk + Scene 1–9 +
+Output sama persis standar: **1080×1920, 24 fps, hook 2 dtk + Scene 1–9 +
 ending 3 dtk, ±92,6 detik**. Klip scene tetap hasil generate yang sudah
 di-trim kepala 0,3 dtk (lihat skill `ffmpeg-video` langkah 1).
 
@@ -34,7 +34,7 @@ const SCENE = 9.7 * FPS;     // sesuaikan durasi klip trimmed aktual
 const ENDING = 3 * FPS;
 
 export const BrickWhisper: React.FC<HouseProps> = ({ title, scenes, logo, endingLogo }) => {
-  const { width, height } = useVideoConfig(); // 720 x 1280
+  const { width, height } = useVideoConfig(); // 1080 x 1920
   return (
     <AbsoluteFill style={{ backgroundColor: "#1a120b" }}>
       {/* Hook: model jadi bergerak dari Scene 9 + judul + watermark */}
@@ -82,8 +82,8 @@ export const Root: React.FC = () => (
   <Composition
     id="BrickWhisper"
     component={BrickWhisper}
-    width={720}
-    height={1280}
+    width={1080}
+    height={1920}
     fps={24}
     durationInFrames={48 + 9 * Math.round(9.7 * 24) + 72}
     defaultProps={{
@@ -111,7 +111,7 @@ npx remotion render BrickWhisper out/BrickWhisper_Kangba_Final_Hook.mp4 \
 - Audio klip ikut lewat `<Video>`; jangan tambah musik/voice-over.
   Ending card senyap (atau klik LEGO terakhir), tanpa jingle.
 - Judul overlay terbaca utuh di dalam frame; kepotong → kecilkan font.
-- Watermark persis 150 px, kanan bawah, offset 16 px, hook + Scene 9 saja.
+- Watermark persis 150 px, kanan bawah, offset 24 px, hook + Scene 9 saja.
 - Hasil render tetap lewat verifikasi frame skill `brickwhisper-production`
   sebelum dijadwalkan.
 

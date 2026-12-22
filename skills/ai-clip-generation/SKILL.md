@@ -162,10 +162,10 @@ verifikasi frame + standar final yang sama sebelum dijadwalkan.
 Semua produksi dialihkan ke GitHub. Actions TIDAK bisa generate klip AI
 Muse (gerbang region di luar GitHub), jadi produksi GitHub =
 `scripts/storyboard-to-scenes.sh`: crop panel Scene1-9 storyboard grid
-(hero + 3x3, label panel dibuang), zoompan halus 720x1280 24fps
+(hero + 3x3, label panel dibuang), zoompan halus 1080x1920 24fps
 +-10 dtk/scene, audio klik LEGO dipinjam/di-loop dari scene existing,
 lalu `scripts/assemble.sh` (hook 2 dtk, watermark FULL duration,
-ending, ultrafast crf26). Scene AI yang sudah bersih dipakai apa
+ending, ultrafast crf28, 1080×1920). Scene AI yang sudah bersih dipakai apa
 adanya; hanya scene yang belum ada yang dianimasikan dari panel.
 Beda kualitas jujur: panel = gambar diam gerak kamera, bukan aksi
 tangan membangun seperti klip AI; resolusi panel lebih rendah.

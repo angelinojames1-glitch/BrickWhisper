@@ -34,7 +34,7 @@ Yaodong 11 Jan 2027; Facebook Reels Terem–Joglo 22–28 Des 07.00 WIB.
 2. GitHub → tab **Actions** → **Render BrickWhisper video** → **Run
    workflow**: isi `house`, `title` (Inggris), `scenes_url` (bila pakai zip).
 3. Hasil: artifact `BrickWhisper-<House>-final` berisi
-   `BrickWhisper_<House>_Final_Hook.mp4` (720×1280, hook 2 dtk + Scene 1–9
+   `BrickWhisper_<House>_Final_Hook.mp4` (1080×1920, hook 2 dtk + Scene 1–9
    + ending 3 dtk, ±92,6 dtk). Verifikasi frame tetap wajib sebelum upload;
    audio tidak bisa diverifikasi otomatis.
 

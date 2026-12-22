@@ -1,6 +1,6 @@
 ---
 name: thumbnail-cover
-description: Cover/thumbnail BrickWhisper dari frame Scene 9 — model jadi utuh, judul Inggris terbaca, logo resmi, 720x1280. Untuk TikTok cover, YouTube Shorts, Facebook Reels.
+description: Cover/thumbnail BrickWhisper dari frame Scene 9 — model jadi utuh, judul Inggris terbaca, logo resmi, 1080x1920. Untuk TikTok cover, YouTube Shorts, Facebook Reels.
 ---
 
 # Thumbnail / Cover — Frame Scene 9
@@ -25,11 +25,11 @@ ffmpeg -y -ss 7.5 -i trimmed/scene9.mp4 -frames:v 1 -q:v 2 cover_raw.jpg
 ## Komposisi cover
 
 Judul di atas (zona aman, tidak tertutup UI platform), logo kanan bawah
-150 px offset 16 px — sama persis watermark video:
+150 px offset 24 px — sama persis watermark video:
 
 ```bash
 ffmpeg -y -i cover_raw.jpg -i assets/logo_watermark.png \
-  -filter_complex "[0:v]scale=720:1280,\
+  -filter_complex "[0:v]scale=1080:1920,\
 drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:\
 text='Building a Traditional Tibetan Stone House — Kangba':\
 fontsize=44:fontcolor=white:borderw=3:bordercolor=black:\
@@ -48,6 +48,6 @@ kecilkan `fontsize` — jangan biarkan kepotong tepi.
 - [ ] Logo resmi, posisi/ukuran sama antarvideo (150 px, kanan bawah, 16 px)
 - [ ] Tanpa teks terbakar lain, tanpa aksara asing, tanpa watermark generator
 - [ ] Zona tengah-bawah bersih dari teks (tertutup caption/UI feed)
-- [ ] 720×1280 JPG; nama file `BrickWhisper_<Nama>_Cover.jpg`
+- [ ] 1080×1920 JPG; nama file `BrickWhisper_<Nama>_Cover.jpg`
 - [ ] Frame sumber bukan frame poster storyboard (kepala klip sudah
       ter-trim 0,3 dtk sebelum ambil frame)

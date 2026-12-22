@@ -1,11 +1,11 @@
 ---
 name: ffmpeg-video
-description: Rakit video vertikal 720x1280 dengan ffmpeg — trim kepala klip, concat re-encode, hook 2 detik + overlay judul, watermark logo, ending card, normalisasi landscape, cek durasi A/V. Pakai untuk final BrickWhisper dan video Shorts/Reels sejenis.
+description: Rakit video vertikal 1080x1920 dengan ffmpeg — trim kepala klip, concat re-encode, hook 2 detik + overlay judul, watermark logo, ending card, normalisasi landscape, cek durasi A/V. Pakai untuk final BrickWhisper dan video Shorts/Reels sejenis.
 ---
 
 # FFmpeg Video — Rakit Final Vertikal
 
-Standar output: **720×1280, 24 fps, H.264 ultrafast crf 26 (cepat) /
+Standar output: **1080×1920, 24 fps, H.264 ultrafast crf 28 (cepat, HD) /
  superfast crf 25 (lebih kecil), audio AAC 24 kHz mono**, watermark
 **full duration** hook+Scene1–9+ending,
 final ±92,6 detik (hook 2 dtk + Scene 1–9 + ending 3 dtk).
@@ -19,7 +19,7 @@ dulu, baru gabung (jangan re-encode file gabungan sekali jalan).
 ```bash
 for i in 1 2 3 4 5 6 7 8 9; do
   ffmpeg -y -ss 0.3 -i raw/scene$i.mp4 \
-    -vf "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=24" \
+    -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=24" \
     -c:v libx264 -crf 23 -preset medium -pix_fmt yuv420p \
     -c:a aac -ar 24000 -ac 1 trimmed/scene$i.mp4
 done
@@ -28,7 +28,7 @@ done
 ## 2. Hook 2 detik + overlay judul + watermark
 
 Hook = 2 detik pertama klip Scene 9 (model jadi bergerak), judul Inggris
-overlay, watermark logo 150 px kanan bawah offset 16 px.
+overlay, watermark logo 150 px kanan bawah offset 24 px.
 
 ```bash
 ffmpeg -y -i trimmed/scene9.mp4 -i assets/logo_watermark.png \
@@ -67,13 +67,13 @@ concat=n=11:v=1:a=1[v][a]" \
   BrickWhisper_<Nama>_Final_Hook.mp4
 ```
 
-Ending card dipakai ulang antarvideo (logo di tengah, 3 detik, 720×1280).
+Ending card dipakai ulang antarvideo (logo di tengah, 3 detik, 1080×1920).
 Buat sekali:
 
 ```bash
 ffmpeg -y -loop 1 -i assets/logo.png -f lavfi -i anullsrc=r=24000:cl=mono \
-  -filter_complex "[0:v]scale=720:1280:force_original_aspect_ratio=decrease,\
-pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=24" \
+  -filter_complex "[0:v]scale=1080:1920:force_original_aspect_ratio=decrease,\
+pad=1080:1920:(ow-iw)/2:(oh-ih)/2,fps=24" \
   -t 3 -c:v libx264 -crf 23 -pix_fmt yuv420p -c:a aac -shortest trimmed/ending.mp4
 ```
 
@@ -85,7 +85,7 @@ lalu verifikasi struktur tampil di scene yang seharusnya.
 
 ```bash
 ffmpeg -y -ss 0.3 -i raw/scene6.mp4 \
-  -vf "scale=720:-2,pad=720:1280:0:(1280-ih)/2,fps=24" \
+  -vf "scale=1080:-2,pad=1080:1920:0:(1920-ih)/2,fps=24" \
   -c:v libx264 -crf 23 -preset medium -pix_fmt yuv420p \
   -c:a aac -ar 24000 -ac 1 trimmed/scene6.mp4
 ```
@@ -100,7 +100,7 @@ ffprobe -v error -show_entries format=duration,size \
 
 Checklist:
 
-- [ ] Durasi ±92,6 dtk, 720×1280, 24 fps, ukuran <35 MB
+- [ ] Durasi ±92,6 dtk, 1080×1920, 24 fps, ukuran <35 MB
       (lebih besar → crf naik / preset superfast)
 - [ ] Watermark tampil frame awal (hook), tengah (scene acak), akhir
       (Scene 9 + ending)
@@ -124,13 +124,13 @@ Checklist:
 | Paralel segmen xargs/concurrent P4 ultrafast crf26 (9 scene saja) | 23,8 dtk | 28 MB | +hook/ending/concat → kalah dari single-pass total |
 
 *PSNR vs veryfast crf23. Watermark full nyaris gratis (+~2 dtk).
-**Default tercepat layak: ultrafast crf26** (2× veryfast, <35 MB);
+**Default HD: ultrafast crf28** (1080×1920, 36,8 dtk, 41,1 MB <45 MB; crf26 HD = 52,7 MB terlalu besar). Tabel di atas ukur lama 720×1280;
 superfast crf25 bila ukuran/kualitas lebih penting. Kunci:
 
 1. **Satu pass filter_complex** — trim/atrim, scale/crop/fps sekali per klip,
    `split` Scene 9 untuk hook + watermark, ending dari logo, concat di graph
    sama. Hindari file antara + re-encode berulang (penyebab utama lambat).
-2. **Preset**: `ultrafast`+crf26 default tercepat; ultrafast crf23 membengkak
+2. **Preset**: `ultrafast`+crf28 default HD; crf lebih rendah membengkak
    45,8 MB — crf harus naik mengimbangi. File >35 MB → superfast crf25.
 3. `-threads 0` (auto semua core); di CI sesuaikan core runner.
 4. **Hardware accel opsional**: `ENCODER=h264_nvenc|h264_qsv|h264_videotoolbox`

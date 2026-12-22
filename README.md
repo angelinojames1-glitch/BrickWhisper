@@ -7,7 +7,7 @@ skill bahasa Indonesia.
 
 ## Standar tetap (ringkas)
 
-- Vertikal **720×1280, 24 fps**, final **±92,6 detik**.
+- Vertikal **1080×1920, 24 fps**, final **±92,6 detik**.
 - **Hook 2 detik**: model jadi bergerak (dari klip Scene 9) + judul Inggris
   overlay + watermark logo. Tanpa kartu judul statis.
 - **Scene 1–9** berurutan, lalu **kartu logo ending 3 detik**.
@@ -44,7 +44,7 @@ skill bahasa Indonesia.
 
 ## Catatan
 
-- File final upload: **ultrafast crf 26** (tercepat terukur, ±32 MB) atau
+- File final upload: **ultrafast crf 28** (HD 1080×1920, terukur 41,1 MB, 36,8 dtk) atau
   superfast crf 25 (±20 MB), batas 35 MB. Single-pass, jangan batch paralel.
 - Jangan pernah upload file superseded yang masih mengandung kilatan
   poster/logo di transisi.
