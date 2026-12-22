@@ -33,8 +33,9 @@ Judul video selalu bahasa Inggris.
    siluet rumah jadi buram di latar Scene 1.
 2. Maks **6 generate per run** agent; sebutkan anggaran klip di delegasi.
 3. Rakit final (skill `ffmpeg-video` / `remotion-video`): hook 2 dtk model
-   jadi bergerak dari Scene 9 + judul Inggris overlay + watermark, Scene
-   1–9, kartu logo ending 3 dtk, 720×1280, ±92,6 dtk, trim kepala 0,3 dtk
+   jadi bergerak dari Scene 9 + judul Inggris overlay, Scene 1–9, kartu
+   logo ending 3 dtk; watermark 150 px kanan bawah offset 16 **tampil
+   penuh hook+Scene1–9+ending** (standar 22 Des 2026), 720×1280, ±92,6 dtk, trim kepala 0,3 dtk
    tiap klip.
 4. Verifikasi frame (di bawah), baru jadwalkan (skill
    `brickwhisper-publishing`).
@@ -73,7 +74,8 @@ jangan klaim audio terverifikasi.
 - Drift warna scene akhir (dinding berubah di detik terakhir, putih jadi
   tan/krem) = cacat, bukan pencahayaan.
 - Kemajuan bangun scene demi scene; rumah jadi tidak tampil lebih awal.
-- Watermark hook + Scene 9 tampil; ending card bersih.
+- Watermark tampil di **semua** segmen: hook, tiap Scene 1–9 (cek awal/
+  tengah/akhir), dan ending — hilang di satu segmen = cacat.
 
 ## Cacat = keputusan pemilik channel
 

@@ -12,7 +12,8 @@ skill bahasa Indonesia.
   overlay + watermark logo. Tanpa kartu judul statis.
 - **Scene 1–9** berurutan, lalu **kartu logo ending 3 detik**.
 - Watermark logo resmi **150 px** lebar, kanan bawah, offset **16 px** —
-  hanya di hook + Scene 9.
+  **tampil penuh dari awal sampai selesai**: hook, Scene 1–9, dan ending
+  (standar James 22 Des 2026).
 - Potong **0,3 detik kepala tiap klip** generate (frame pertama = poster
   storyboard, harus hilang).
 - Audio: klik/snap LEGO saja. Tanpa talking, tanpa musik, tanpa subtitle.
@@ -43,7 +44,7 @@ skill bahasa Indonesia.
 
 ## Catatan
 
-- File final upload: **crf 23**, ukuran wajar ±17–35 MB. Encode satu-satu,
-  jangan batch paralel (OOM).
+- File final upload: **ultrafast crf 26** (tercepat terukur, ±32 MB) atau
+  superfast crf 25 (±20 MB), batas 35 MB. Single-pass, jangan batch paralel.
 - Jangan pernah upload file superseded yang masih mengandung kilatan
   poster/logo di transisi.

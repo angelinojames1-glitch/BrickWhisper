@@ -5,7 +5,9 @@ description: Rakit video vertikal 720x1280 dengan ffmpeg — trim kepala klip, c
 
 # FFmpeg Video — Rakit Final Vertikal
 
-Standar output: **720×1280, 24 fps, H.264 crf 23, audio AAC 24 kHz mono**,
+Standar output: **720×1280, 24 fps, H.264 ultrafast crf 26 (cepat) /
+ superfast crf 25 (lebih kecil), audio AAC 24 kHz mono**, watermark
+**full duration** hook+Scene1–9+ending,
 final ±92,6 detik (hook 2 dtk + Scene 1–9 + ending 3 dtk).
 
 ## 1. Trim 0,3 detik kepala tiap klip
@@ -42,14 +44,15 @@ x=(w-text_w)/2:y=90[v];\
 
 - Judul harus terbaca utuh di dalam frame (cek frame ±0,5 dtk dan ±1,9 dtk).
   Teks kepotong tepi → kecilkan `fontsize`, encode ulang.
-- Watermark Scene 9: filter overlay yang sama tanpa `trim`/`drawtext`,
-  simpan sebagai `trimmed/scene9_wm.mp4`.
+- Watermark **semua segmen** (standar 22 Des 2026): overlay yang sama di
+  hook, Scene 1–9, dan ending. Di single-pass: `[wm]split=11` lalu overlay
+  ke tiap segmen sebelum concat — jangan hanya hook+Scene 9.
 
 ## 3. Concat dengan re-encode (jangan stream copy)
 
 Stream copy bikin drift A/V dan kilatan frame di transisi. Selalu concat
-filter + re-encode penuh. Urutan: hook, Scene 1–8, Scene 9 ber-watermark,
-ending card 3 detik.
+filter + re-encode penuh. Urutan: hook, Scene 1–9, ending card 3 detik
+— semuanya ber-watermark.
 
 ```bash
 ffmpeg -y -i trimmed/hook.mp4 -i trimmed/scene1.mp4 -i trimmed/scene2.mp4 \
@@ -97,8 +100,10 @@ ffprobe -v error -show_entries format=duration,size \
 
 Checklist:
 
-- [ ] Durasi ±92,6 dtk, 720×1280, 24 fps, ukuran ±17–35 MB
-      (lebih besar → recompress crf 23; jangan `ultrafast` untuk final upload)
+- [ ] Durasi ±92,6 dtk, 720×1280, 24 fps, ukuran <35 MB
+      (lebih besar → crf naik / preset superfast)
+- [ ] Watermark tampil frame awal (hook), tengah (scene acak), akhir
+      (Scene 9 + ending)
 - [ ] Durasi video vs audio selisih < 1 detik (drift → concat filter ulang)
 - [ ] Frame hook 0,5 / 1,9 / 2,3 dtk: model bergerak, judul terbaca,
       watermark ada, transisi tanpa kilatan poster
@@ -110,15 +115,23 @@ Checklist:
 | Jalur | Waktu | Ukuran | Durasi |
 |---|---|---|---|
 | Lama: 13 encode (trim 9 + hook + scene9_wm + ending + concat), preset medium | 226 dtk | 17,8 MB | 92,38 dtk |
-| Baru: single-pass 1 encode, preset veryfast | 50 dtk | 17,8 MB | 92,30 dtk |
+| Single-pass veryfast crf23 (watermark hook+Scene9) | 50 dtk | 17,8 MB | 92,30 dtk |
+| Single-pass veryfast crf23, watermark FULL | 51,9 dtk | 17,9 MB | 92,30 dtk |
+| Single-pass superfast crf23, watermark FULL | 38,3 dtk | 26,1 MB | 92,30 dtk |
+| Single-pass superfast crf25, watermark FULL | 36,1 dtk | 20,2 MB | PSNR 43,3 dB* |
+| Single-pass ultrafast crf23, watermark FULL | 27,8 dtk | 45,8 MB | ✗ >35 MB |
+| **Single-pass ultrafast crf26, watermark FULL (default)** | **25,9 dtk** | **31,9 MB** | PSNR 41,6 dB* |
+| Paralel segmen xargs/concurrent P4 ultrafast crf26 (9 scene saja) | 23,8 dtk | 28 MB | +hook/ending/concat → kalah dari single-pass total |
 
-**4,5× lebih cepat, kualitas/ukuran setara** (crf 23 sama). Kunci:
+*PSNR vs veryfast crf23. Watermark full nyaris gratis (+~2 dtk).
+**Default tercepat layak: ultrafast crf26** (2× veryfast, <35 MB);
+superfast crf25 bila ukuran/kualitas lebih penting. Kunci:
 
 1. **Satu pass filter_complex** — trim/atrim, scale/crop/fps sekali per klip,
    `split` Scene 9 untuk hook + watermark, ending dari logo, concat di graph
    sama. Hindari file antara + re-encode berulang (penyebab utama lambat).
-2. **Preset**: `veryfast` default final (ukuran ±sama di crf 23 untuk konten
-   ini); `medium` hanya bila file >35 MB; jangan `ultrafast` (file membengkak).
+2. **Preset**: `ultrafast`+crf26 default tercepat; ultrafast crf23 membengkak
+   45,8 MB — crf harus naik mengimbangi. File >35 MB → superfast crf25.
 3. `-threads 0` (auto semua core); di CI sesuaikan core runner.
 4. **Hardware accel opsional**: `ENCODER=h264_nvenc|h264_qsv|h264_videotoolbox`
    bila ada (`ffmpeg -encoders`), fallback `libx264`. Catatan: crf tidak
@@ -129,8 +142,11 @@ Checklist:
    format identik + tanpa trim audio (jarang — trim 0,3 dtk mewajibkan re-encode).
 8. `-movflags +faststart` (moov di depan, upload/preview cepat).
 9. Cache ending card + watermark ter-scale antarvideo; hook template per judul.
-10. Parallel scene prep hanya bila jalur per-klip terpaksa dipakai (`xargs -P`);
-    single-pass mengalahkan itu karena decode+encode sekali.
+10. Paralel segmen/matrix CI **tidak** dipakai: terukur kalah (overhead
+    job/concat, core terbagi) vs single-pass multi-thread. Di GitHub
+    Actions hemat di luar encode: lewati apt bila ffmpeg ada, lewati
+    setup-node bila Remotion mati, aria2 download, artifact
+    compression-level 0, concurrency cancel-in-progress.
 11. Ukur selalu: `time` + ffprobe durasi/ukuran/drift; target <35 MB, ±92,6 dtk.
 12. Judul panjang: fontsize otomatis turun (44→34→28) agar tidak kepotong tepi.
 
