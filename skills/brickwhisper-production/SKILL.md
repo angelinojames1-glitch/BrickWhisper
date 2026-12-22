@@ -85,3 +85,12 @@ jangan klaim audio terverifikasi.
   memutuskan; jangan diam-diam posting, jadwalkan, atau regenerate.
 - Regenerate di tengah rantai = rantai ulang scene sesudahnya.
 - File superseded yang cacat dicadangkan dengan nama jelas, jangan dipakai.
+
+## Produksi di GitHub (2026-12-22)
+
+Produksi dialihkan ke GitHub Actions: storyboard -> animasi panel
+(`scripts/storyboard-to-scenes.sh`, scene yang belum ada saja) ->
+assembly watermark penuh ultrafast (`scripts/assemble.sh`).
+Verifikasi frame tetap wajib (hook, scene animasi, Scene9, ending,
+watermark, label panel tidak boleh terlihat). Contoh pertama Kangba:
+Scene1-5 klip AI bersih + Scene6-9 animasi panel, final 92,3 dtk.
