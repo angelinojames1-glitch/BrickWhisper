@@ -104,3 +104,34 @@ Checklist:
       watermark ada, transisi tanpa kilatan poster
 - [ ] Encode satu final sekali jalan, awasi ukuran file saat encode;
       file membengkak/hang → stop, trim per klip, ulangi
+
+## 6. Optimasi render (terukur 22 Des 2026, Tulou, 4 core)
+
+| Jalur | Waktu | Ukuran | Durasi |
+|---|---|---|---|
+| Lama: 13 encode (trim 9 + hook + scene9_wm + ending + concat), preset medium | 226 dtk | 17,8 MB | 92,38 dtk |
+| Baru: single-pass 1 encode, preset veryfast | 50 dtk | 17,8 MB | 92,30 dtk |
+
+**4,5× lebih cepat, kualitas/ukuran setara** (crf 23 sama). Kunci:
+
+1. **Satu pass filter_complex** — trim/atrim, scale/crop/fps sekali per klip,
+   `split` Scene 9 untuk hook + watermark, ending dari logo, concat di graph
+   sama. Hindari file antara + re-encode berulang (penyebab utama lambat).
+2. **Preset**: `veryfast` default final (ukuran ±sama di crf 23 untuk konten
+   ini); `medium` hanya bila file >35 MB; jangan `ultrafast` (file membengkak).
+3. `-threads 0` (auto semua core); di CI sesuaikan core runner.
+4. **Hardware accel opsional**: `ENCODER=h264_nvenc|h264_qsv|h264_videotoolbox`
+   bila ada (`ffmpeg -encoders`), fallback `libx264`. Catatan: crf tidak
+   berlaku sama di encoder hardware (pakai -cq/-qp), verifikasi ukuran/kualitas.
+5. `-x264-params keyint=48:min-keyint=24:scenecut=40` (GOP 2 dtk, seek ramah).
+6. Scale sekali, drawtext/overlay sekali, watermark di-split bukan di-scale ulang.
+7. Audio AAC 96k 24kHz mono sekali encode; `copy` hanya bila semua klip sudah
+   format identik + tanpa trim audio (jarang — trim 0,3 dtk mewajibkan re-encode).
+8. `-movflags +faststart` (moov di depan, upload/preview cepat).
+9. Cache ending card + watermark ter-scale antarvideo; hook template per judul.
+10. Parallel scene prep hanya bila jalur per-klip terpaksa dipakai (`xargs -P`);
+    single-pass mengalahkan itu karena decode+encode sekali.
+11. Ukur selalu: `time` + ffprobe durasi/ukuran/drift; target <35 MB, ±92,6 dtk.
+12. Judul panjang: fontsize otomatis turun (44→34→28) agar tidak kepotong tepi.
+
+Implementasi: `scripts/assemble.sh` (env PRESET/CRF/THREADS/ENCODER).

@@ -42,3 +42,11 @@ Standar produksi + publishing: lihat `skills/brickwhisper-production/` dan
 `skills/brickwhisper-publishing/`. Cadence: TikTok 1×/hari 19.30 WIB,
 YouTube Shorts 1×/hari 20.00 WIB, Facebook Reels 1×/hari 07.00 WIB
 (= 19.00 ET malam sebelumnya).
+
+## Saran workflow Actions (file workflow tidak bisa dipush via App — edit via web)
+
+- Cache apt ffmpeg + node_modules/Chromium (actions/cache) antar-run.
+- `concurrency: render-${{ inputs.house }}` cegah run dobel rumah sama.
+- Runner standar 4 core: assemble single-pass ±1 menit; Remotion ending
+  `--concurrency=4`.
+- Upload artifact hanya final mp4, retention 30 hari (sudah).

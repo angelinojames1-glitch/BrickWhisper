@@ -114,3 +114,20 @@ npx remotion render BrickWhisper out/BrickWhisper_Kangba_Final_Hook.mp4 \
 - Watermark persis 150 px, kanan bawah, offset 16 px, hook + Scene 9 saja.
 - Hasil render tetap lewat verifikasi frame skill `brickwhisper-production`
   sebelum dijadwalkan.
+
+## Optimasi render
+
+- **Render hanya overlay/ending via Remotion**, badan video via ffmpeg
+  single-pass (skill ffmpeg-video §6, 4,5× lebih cepat) — Remotion full-video
+  me-render ulang tiap frame klip di Chromium, jauh lebih lambat.
+- `--concurrency=<core>` (mis. 4 lokal, sesuaikan runner CI); di atas jumlah
+  core tidak membantu, RAM per tab Chromium besar.
+- Cache: ending card render sekali, simpan file, pakai ulang semua video;
+  `node_modules` + browser Chromium di-cache di CI (actions/cache).
+- Props per rumah, jangan rebuild bundle per video; satu bundle, banyak render.
+- `--codec=h264 --crf=23`, hindari PNG sequence; `--image-format=jpeg` untuk
+  frame antara bila perlu.
+- GPU/Chromium flags di mesin ber-GPU: `--gl=angle` (atau `swiftshader` di CI
+  tanpa GPU); verifikasi hasil frame sama sebelum dipakai produksi.
+- Ukur `time npx remotion render ...`, bandingkan concurrency 2/4/8 sekali,
+  kunci angka terbaik di workflow.
